@@ -26,6 +26,7 @@ interface PendingRequest {
 
 export class ExamWorkerClient {
   private worker: Worker;
+  private crashed = false;
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
 
@@ -52,13 +53,21 @@ export class ExamWorkerClient {
         entry.resolve(res);
       }
     };
-    worker.onerror = () => {
-      for (const entry of this.pending.values()) {
-        entry.reject(new WorkerClientError('WORKER_CRASHED'));
-      }
-      this.pending.clear();
+    // A crashed worker never answers again, so the next request must start a fresh one
+    const onCrash = () => {
+      worker.terminate();
+      if (this.worker === worker) this.crashed = true;
+      this.rejectAll('WORKER_CRASHED');
     };
+    worker.onerror = onCrash;
+    worker.onmessageerror = onCrash;
     return worker;
+  }
+
+  private rejectAll(code: string): void {
+    const entries = [...this.pending.values()];
+    this.pending.clear();
+    for (const entry of entries) entry.reject(new WorkerClientError(code));
   }
 
   private send(
@@ -69,6 +78,10 @@ export class ExamWorkerClient {
     transfer?: Transferable[],
     onProgress?: (done: number, total: number) => void,
   ): Promise<WorkerResponse> {
+    if (this.crashed) {
+      this.worker = this.spawnWorker();
+      this.crashed = false;
+    }
     const id = this.nextId++;
     const fullReq: WorkerRequest = { ...request, id };
     return new Promise<WorkerResponse>((resolve, reject) => {
@@ -113,11 +126,9 @@ export class ExamWorkerClient {
    */
   cancel(): void {
     this.worker.terminate();
-    for (const entry of this.pending.values()) {
-      entry.reject(new WorkerClientError('CANCELLED'));
-    }
-    this.pending.clear();
+    this.rejectAll('CANCELLED');
     this.worker = this.spawnWorker();
+    this.crashed = false;
   }
 
   dispose(): void {

@@ -41,12 +41,8 @@ const IGNORED_P_CHILDREN = new Set([
 const IGNORED_R_CHILDREN = new Set([
   'rPr',
   'lastRenderedPageBreak',
-  'fldChar',
-  'instrText',
   'commentReference',
 ]);
-
-const OBJECT_R_CHILDREN = new Set(['object', 'drawing', 'pict', 'sym', 'noBreakHyphen']);
 
 export function flattenParagraph(paragraph: XmlElement): FlattenedParagraph {
   const chars: FlatChar[] = [];
@@ -98,10 +94,8 @@ export function flattenParagraph(paragraph: XmlElement): FlattenedParagraph {
             innerNode: rChild,
             textOffset: -1,
           });
-        } else if (
-          (rChild.namespaceURI === W_NS && OBJECT_R_CHILDREN.has(local)) ||
-          rChild.namespaceURI !== W_NS
-        ) {
+        } else {
+          // Anything else (objects, fields, notes...) must still move with its surroundings
           text += '\uFFFC';
           chars.push({
             char: '\uFFFC',
@@ -112,17 +106,8 @@ export function flattenParagraph(paragraph: XmlElement): FlattenedParagraph {
           });
         }
       }
-    } else if (child.localName === 'oMath' || child.localName === 'oMathPara') {
-      text += '\uFFFC';
-      chars.push({
-        char: '\uFFFC',
-        topNode: child,
-        run: null,
-        innerNode: null,
-        textOffset: -1,
-      });
-    } else if (isWElement(child, 'hyperlink') || isWElement(child, 'sdt')) {
-      // Treat inline wrapper as opaque object for M1
+    } else {
+      // Equations, hyperlinks, smart tags, simple fields...: one opaque object each
       text += '\uFFFC';
       chars.push({
         char: '\uFFFC',

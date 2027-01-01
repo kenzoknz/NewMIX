@@ -40,7 +40,7 @@ export function validateVariantCodes(codes: readonly string[]): Issue[] {
       hasEmpty = true;
       continue;
     }
-    if (!/^[A-Za-z0-9_-]{1,16}$/.test(trimmed)) {
+    if (!/^\d{3,4}$/.test(trimmed)) {
       hasInvalid = true;
       continue;
     }

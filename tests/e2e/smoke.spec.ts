@@ -111,3 +111,37 @@ test('loads app with CSP header, mixes uploaded DOCX offline, and downloads ZIP 
   expect(outboundPostRequests).toEqual([]);
   expect(requestsAfterUpload).toEqual([]);
 });
+
+test('variant count and codes: clearing, typing and keeping the codes already entered', async ({ page }) => {
+  await page.goto('/');
+  const count = page.getByLabel('Số lượng đề (1–24):');
+  await expect(page.getByLabel(/^Mã đề \d+$/)).toHaveCount(4);
+
+  await page.getByLabel('Mã đề 1', { exact: true }).fill('201');
+  await count.press('End');
+  await count.press('Backspace');
+  await expect(count).toHaveValue('');
+  await count.pressSequentially('8');
+  await expect(page.getByLabel(/^Mã đề \d+$/)).toHaveCount(8);
+  await expect(page.getByLabel('Mã đề 1', { exact: true })).toHaveValue('201');
+});
+
+test('cancelling a mix keeps the exam loaded and ready', async ({ page }) => {
+  await page.goto('/');
+  const questions = Array.from({ length: 150 }, (_, i) => ({
+    number: i + 1,
+    stem: `Hỏi ${i + 1}?`,
+    options: [{ content: 'a', correct: true }, { content: 'b' }, { content: 'c' }, { content: 'd' }],
+  }));
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'de.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: Buffer.from(buildSyntheticExamDocx({ groups: [{ tag: '<g3>', questions }] })),
+  });
+  await page.getByLabel('Số lượng đề (1–24):').fill('24');
+  await page.getByRole('button', { name: 'Trộn đề và tải ZIP' }).click();
+  await page.getByRole('button', { name: 'Hủy' }).click();
+
+  await expect(page.getByText('Đã đọc 150 câu hỏi.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Trộn đề và tải ZIP' })).toBeEnabled();
+});

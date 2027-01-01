@@ -1,13 +1,14 @@
 import type { Variant } from '../engine/model';
 import { getDirectNodesForRange, splitParagraphAtBoundaries } from './inline';
 import {
-  isRunRed,
-  isRunUnderlined,
-  stripRedFromRPr,
-  stripUnderlineFromParagraphMark,
-  stripUnderlineFromRPr,
+  ANSWER_MARKS,
+  collectRuns,
+  isFullyMarked,
+  stripMarkFromRun,
+  stripMarksFromParagraphMark,
 } from './marks';
-import { saveDocxPackage } from './package';
+import { saveDocxPackage, type DocxPackage } from './package';
+import { collectRelationshipIds, pruneTeacherParts } from './prune-parts';
 import type { ExamDocument, OptionSpan, QuestionRecord } from './read-exam';
 import {
   W_NS,
@@ -35,6 +36,7 @@ interface PreparedQuestion {
 }
 
 interface PreparedState {
+  readonly pkg: DocxPackage;
   readonly variantCodeTextNode: XmlElement;
   readonly questions: ReadonlyMap<string, PreparedQuestion>;
 }
@@ -112,66 +114,21 @@ function cleanCrossQuestionBookmarks(doc: ExamDocument): void {
   }
 }
 
-function isContentCompletelyUnderlined(nodes: readonly XmlElement[]): boolean {
-  let sawMeaningfulRun = false;
-  for (const node of nodes) {
-    if (!isWElement(node, 'r')) continue;
-    const hasObject =
-      findDirectWChild(node, 'object') !== null ||
-      findDirectWChild(node, 'drawing') !== null ||
-      findDirectWChild(node, 'pict') !== null;
-    const text = (node.textContent ?? '').trim();
-    if (!hasObject && text.length === 0) continue;
-    sawMeaningfulRun = true;
-    if (!isRunUnderlined(node)) return false;
-  }
-  return sawMeaningfulRun;
-}
-
-function isContentCompletelyRed(nodes: readonly XmlElement[]): boolean {
-  let sawMeaningfulRun = false;
-  for (const node of nodes) {
-    if (!isWElement(node, 'r')) continue;
-    const hasObject =
-      findDirectWChild(node, 'object') !== null ||
-      findDirectWChild(node, 'drawing') !== null ||
-      findDirectWChild(node, 'pict') !== null;
-    const text = (node.textContent ?? '').trim();
-    if (!hasObject && text.length === 0) continue;
-    sawMeaningfulRun = true;
-    if (!isRunRed(node)) return false;
-  }
-  return sawMeaningfulRun;
-}
-
 function stripExcessContentMarks(
   options: readonly OptionSpan[],
   optionContentNodes: ReadonlyMap<string, readonly XmlElement[]>,
 ): void {
   const correctOpt = options.find((o) => o.isCorrect);
   if (!correctOpt) return;
-  const correctNodes = optionContentNodes.get(correctOpt.optionId) ?? [];
-  const incorrectOptions = options.filter((o) => !o.isCorrect);
+  const contentOf = (o: OptionSpan) => optionContentNodes.get(o.optionId) ?? [];
+  const correctNodes = contentOf(correctOpt);
 
-  if (
-    isContentCompletelyUnderlined(correctNodes) &&
-    incorrectOptions.every((o) => !isContentCompletelyUnderlined(optionContentNodes.get(o.optionId) ?? []))
-  ) {
-    for (const node of correctNodes) {
-      if (isWElement(node, 'r')) {
-        stripUnderlineFromRPr(findDirectWChild(node, 'rPr'));
-      }
-    }
-  }
-
-  if (
-    isContentCompletelyRed(correctNodes) &&
-    incorrectOptions.every((o) => !isContentCompletelyRed(optionContentNodes.get(o.optionId) ?? []))
-  ) {
-    for (const node of correctNodes) {
-      if (isWElement(node, 'r')) {
-        stripRedFromRPr(findDirectWChild(node, 'rPr'));
-      }
+  for (const mark of ANSWER_MARKS) {
+    const onlyCorrectIsMarked =
+      isFullyMarked(correctNodes, mark) &&
+      options.every((o) => o.isCorrect || !isFullyMarked(contentOf(o), mark));
+    if (onlyCorrectIsMarked) {
+      for (const run of collectRuns(correctNodes)) stripMarkFromRun(run, mark);
     }
   }
 }
@@ -206,13 +163,17 @@ function prepareDocument(doc: ExamDocument): PreparedState {
   // 1. Remove Word cache nodes
   removeCacheNodes(body);
 
-  // 2. Remove group marker lines and explanation section
+  // 2. Remove group marker lines and explanation section, with the parts only they use
+  const removedRelIds = collectRelationshipIds([...doc.groupMarkerNodes, ...doc.explanationNodes]);
   for (const node of doc.groupMarkerNodes) {
     node.parentNode?.removeChild(node);
   }
   for (const node of doc.explanationNodes) {
     node.parentNode?.removeChild(node);
   }
+
+  for (const id of collectRelationshipIds([body])) removedRelIds.delete(id);
+  const pkg = pruneTeacherParts(doc.pkg, removedRelIds);
 
   // 3. Clean bookmarks that cross question boundaries
   cleanCrossQuestionBookmarks(doc);
@@ -237,7 +198,12 @@ function prepareDocument(doc: ExamDocument): PreparedState {
         numberTextNode = xmlDoc.createElementNS(W_NS, 'w:t');
         firstNumNode.appendChild(numberTextNode);
       }
-      // Remove any extra split runs that held remaining digits
+      // Remaining digits may sit in other text nodes of this run, or in later runs
+      for (let child = firstNumNode.firstChild; child; ) {
+        const next = child.nextSibling;
+        if (child !== numberTextNode && !isWElement(child, 'rPr')) firstNumNode.removeChild(child);
+        child = next;
+      }
       for (let i = 1; i < numNodes.length; i++) {
         numNodes[i]!.parentNode?.removeChild(numNodes[i]!);
       }
@@ -261,7 +227,7 @@ function prepareDocument(doc: ExamDocument): PreparedState {
     const slotByOptionId = new Map<string, OptionSlot>();
 
     for (const [p, opts] of optionsByParagraph) {
-      stripUnderlineFromParagraphMark(p);
+      stripMarksFromParagraphMark(p);
 
       const boundaries: number[] = [];
       for (const opt of opts) {
@@ -284,6 +250,14 @@ function prepareDocument(doc: ExamDocument): PreparedState {
         contentNodesByOptionId.set(opt.optionId, contentNodes);
         slotByOptionId.set(opt.optionId, { paragraph: p, anchorNode });
       }
+
+      // Periods, spaces and tabs stay in place, so a mark left on them would point at a slot
+      const contentNodes = new Set(opts.flatMap((o) => contentNodesByOptionId.get(o.optionId) ?? []));
+      for (let node = p.firstChild; node; node = node.nextSibling) {
+        if (isElement(node) && isWElement(node, 'r') && !contentNodes.has(node)) {
+          for (const mark of ANSWER_MARKS) stripMarkFromRun(node, mark);
+        }
+      }
     }
 
     // Pick a clean template rPr from an INCORRECT option's label run
@@ -296,8 +270,7 @@ function prepareDocument(doc: ExamDocument): PreparedState {
         const rPr = findDirectWChild(firstRun, 'rPr');
         if (rPr) {
           cleanLabelRPr = rPr.cloneNode(true) as XmlElement;
-          stripUnderlineFromRPr(cleanLabelRPr);
-          stripRedFromRPr(cleanLabelRPr);
+          for (const mark of ANSWER_MARKS) mark.strip(cleanLabelRPr);
         }
         break;
       }
@@ -348,6 +321,7 @@ function prepareDocument(doc: ExamDocument): PreparedState {
   const variantCodeTextNode = insertTemporaryVariantCodeHeader(xmlDoc, body);
 
   const state: PreparedState = {
+    pkg,
     variantCodeTextNode,
     questions: preparedQuestions,
   };
@@ -410,5 +384,5 @@ export function writeVariant(document: ExamDocument, variant: Variant): Uint8Arr
   }
 
   const updatedXml = serializeXml(document.xmlDoc);
-  return saveDocxPackage(document.pkg, updatedXml);
+  return saveDocxPackage(state.pkg, updatedXml);
 }

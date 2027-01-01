@@ -172,6 +172,9 @@ describe('engine', () => {
     expect(validateVariantCodes([]).map((i) => i.code)).toContain('INVALID_VARIANT_COUNT');
     expect(validateVariantCodes(['101', '101']).map((i) => i.code)).toContain('DUPLICATE_VARIANT_CODE');
     expect(validateVariantCodes(['101', '']).map((i) => i.code)).toContain('EMPTY_VARIANT_CODE');
+    for (const bad of ['a1', '12', '12345']) {
+      expect(validateVariantCodes(['101', bad]).map((i) => i.code)).toContain('INVALID_VARIANT_CODE');
+    }
     expect(validateVariantCodes(['101', 'a/b']).map((i) => i.code)).toContain('INVALID_VARIANT_CODE');
   });
 });

@@ -16,11 +16,22 @@ const ISSUE_MESSAGES: Record<IssueCode, string> = {
   UNSUPPORTED_COMMENTS: 'File còn bình luận (Comment). Hãy xóa bình luận trong Word trước khi trộn.',
   UNSUPPORTED_HIDDEN_TEXT: 'File còn chữ ẩn (Hidden text). Hãy xóa hoặc hiện lại trong Word.',
   UNSUPPORTED_TRACK_CHANGES: 'File còn thay đổi chưa chấp nhận (Track Changes). Hãy chấp nhận hết trong Word.',
+  UNSUPPORTED_TAB_IN_OPTION:
+    'Có chữ sau dấu tab mà không phải nhãn A., B., C., D. Hãy thay dấu tab bên trong đáp án bằng dấu cách.',
+  UNSUPPORTED_FIELD_ACROSS_OPTIONS:
+    'Có trường (field) của Word kéo dài qua nhiều đáp án. Hãy chọn trường đó và nhấn Ctrl+Shift+F9 để chuyển thành chữ.',
+  UNSUPPORTED_EXPLANATION_NOTE:
+    'Phần Giải thích có chú thích cuối trang. Hãy xóa chú thích đó để không lộ lời giải.',
+  UNRECOGNIZED_QUESTION:
+    'Có câu hỏi không nhận ra được, nằm trước câu đầu tiên của đề hoặc của nhóm. Hãy gõ đúng dạng "Câu 1." hoặc "Câu 1:".',
+  CONTENT_ON_MARKER_LINE:
+    'Dòng ký hiệu nhóm hoặc tiêu đề phần có câu hỏi hay hình đi kèm. Hãy nhấn Enter để tách thành dòng riêng.',
+  CONTENT_MISMATCH: 'Nội dung sau khi trộn không khớp đề gốc nên đã dừng xuất file.',
   TRAILING_CONTENT_AFTER_OPTIONS: 'Có đoạn nội dung thừa nằm sau đáp án D.',
   INVALID_OPTION_ORDER: 'Thứ tự các nhãn lựa chọn không đúng A., B., C., D.',
   INVALID_VARIANT_COUNT: 'Số lượng mã đề phải từ 1 đến 24.',
   EMPTY_VARIANT_CODE: 'Có mã đề đang để trống.',
-  INVALID_VARIANT_CODE: 'Mã đề chỉ được gồm chữ cái, chữ số, dấu gạch ngang hoặc gạch dưới (tối đa 16 ký tự).',
+  INVALID_VARIANT_CODE: 'Mã đề phải gồm 3 hoặc 4 chữ số.',
   DUPLICATE_VARIANT_CODE: 'Các mã đề không được trùng nhau.',
   LEAK_DETECTED: 'Phát hiện dấu đáp án còn sót trong file xuất ra. Hệ thống đã chặn tạo file ZIP.',
 };
@@ -37,6 +48,8 @@ const ERROR_CODE_MESSAGES: Record<string, string> = {
   XML_PARSE_ERROR: 'Nội dung XML bên trong file DOCX bị lỗi cấu trúc.',
   EXAM_HAS_ERRORS: 'Đề gốc còn lỗi nên chưa thể trộn.',
   INVALID_VARIANT_CODES: 'Danh sách mã đề chưa hợp lệ.',
+  CONTENT_MISMATCH:
+    'Nội dung sau khi trộn không khớp đề gốc nên đã dừng xuất file. Hãy kiểm tra các câu bên dưới.',
   LEAK_DETECTED: 'Phát hiện dấu lộ đáp án trong đề xuất ra nên đã dừng tải file.',
   NO_EXAM_LOADED: 'Chưa có đề nào được nạp.',
   CANCELLED: 'Đã hủy thao tác trộn đề.',

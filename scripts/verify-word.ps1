@@ -38,14 +38,12 @@ try {
   $inlineShapes = $doc.InlineShapes.Count
   $shapeInlineCount = 0
   $shapeCount = $doc.Shapes.Count
-  for ($i = 1; $i -le $shapeCount; $i++) {
-    $sh = $doc.Shapes.Item($i)
-    try {
-      if ($sh.TextFrame.HasText -ne 0) {
-        $shapeInlineCount += $sh.TextFrame.TextRange.InlineShapes.Count
-      }
-    } catch {
-      # Some shapes do not have a TextFrame
+  # Text boxes, including inline ones, live in the text frame story (wdTextFrameStory = 5)
+  foreach ($story in $doc.StoryRanges) {
+    $range = $story
+    while ($null -ne $range) {
+      if ($range.StoryType -eq 5) { $shapeInlineCount += $range.InlineShapes.Count }
+      $range = $range.NextStoryRange
     }
   }
 

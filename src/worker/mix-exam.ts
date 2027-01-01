@@ -1,9 +1,10 @@
 import { buildAnswerKey } from '../engine/answer-key';
-import type { AnswerKey, Issue, RandomSource } from '../engine/model';
+import type { AnswerKey, Exam, Issue, RandomSource, Variant } from '../engine/model';
 import { createVariant } from '../engine/shuffle';
 import { validateVariantCodes } from '../engine/variant-codes';
-import { scanForLeaks } from '../docx/leak-scan';
+import { openForScan, scanOpenedDocx } from '../docx/leak-scan';
 import type { ReadExamResult } from '../docx/read-exam';
+import { verifyVariantContent } from '../docx/verify-variant';
 import { writeVariant } from '../docx/write-variant';
 import { buildAnswerSheetXlsx } from '../export/answer-sheet';
 import { bundleOutputZip, type VariantFile } from '../export/bundle';
@@ -18,6 +19,17 @@ export class MixError extends Error {
     this.code = code;
     this.issues = issues;
   }
+}
+
+function sourceNumberByVariantNumber(exam: Exam, variant: Variant): Map<number, number> {
+  const sourceById = new Map(
+    exam.parts.flatMap((p) => p.groups.flatMap((g) => g.questions.map((q) => [q.id, q.sourceNumber]))),
+  );
+  return new Map(
+    variant.groups.flatMap((g) =>
+      g.questions.map((q): [number, number] => [q.number, sourceById.get(q.questionId) ?? q.number]),
+    ),
+  );
 }
 
 export function mixExam(
@@ -47,18 +59,43 @@ export function mixExam(
     const answerKey = buildAnswerKey(read.exam, variant);
     const docxBytes = writeVariant(read.document, variant);
 
-    // Mandatory leak scan on every student variant before bundling
-    const leaks = scanForLeaks(docxBytes, answerKey);
+    // Mandatory checks on the finished file, before anything is bundled.
+    // Report source numbers: the teacher fixes the source exam, not the shuffled one.
+    const { body, entryNames } = openForScan(docxBytes);
+    const sourceNumbers = sourceNumberByVariantNumber(read.exam, variant);
+    const leaks = scanOpenedDocx(body, entryNames, answerKey);
     if (leaks.length > 0) {
-      const leakIssues: Issue[] = leaks.map((l) =>
-        l.questionNumber !== undefined
-          ? { severity: 'error', code: 'LEAK_DETECTED', questionNumber: l.questionNumber }
-          : { severity: 'error', code: 'LEAK_DETECTED' },
-      );
+      const leakIssues = leaks.map((l): Issue => {
+        const source = l.questionNumber === undefined ? undefined : sourceNumbers.get(l.questionNumber);
+        return {
+          severity: 'error',
+          code: 'LEAK_DETECTED',
+          ...(source === undefined ? {} : { questionNumber: source }),
+        };
+      });
       throw new MixError(
         'LEAK_DETECTED',
         `Phát hiện dấu lộ đáp án ở mã đề ${code}. Đã dừng xuất file.`,
         leakIssues,
+      );
+    }
+
+    const mismatched = verifyVariantContent(
+      read.document.pkg.documentXmlText,
+      body,
+      read.exam,
+      variant,
+      answerKey,
+    );
+    if (mismatched.length > 0) {
+      throw new MixError(
+        'CONTENT_MISMATCH',
+        `Nội dung mã đề ${code} không khớp đề gốc. Đã dừng xuất file.`,
+        mismatched.map((questionNumber) => ({
+          severity: 'error',
+          code: 'CONTENT_MISMATCH',
+          questionNumber,
+        })),
       );
     }
 

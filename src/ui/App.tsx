@@ -6,6 +6,7 @@ import { formatErrorCode, formatIssue } from './messages';
 const DEFAULT_VARIANT_COUNT = 4;
 const MIN_VARIANTS = 1;
 const MAX_VARIANTS = 24;
+const INITIAL_CODES: readonly string[] = ['101', '102', '103', '104'];
 
 function validateCodesLocally(codes: readonly string[]): string | null {
   if (codes.length < MIN_VARIANTS || codes.length > MAX_VARIANTS) {
@@ -15,8 +16,8 @@ function validateCodesLocally(codes: readonly string[]): string | null {
   for (const raw of codes) {
     const trimmed = raw.trim();
     if (!trimmed) return 'Vui lòng nhập đầy đủ tất cả các mã đề.';
-    if (!/^[A-Za-z0-9_-]{1,16}$/.test(trimmed)) {
-      return 'Mã đề chỉ gồm chữ cái, chữ số, dấu gạch ngang hoặc gạch dưới.';
+    if (!/^\d{3,4}$/.test(trimmed)) {
+      return 'Mã đề phải gồm 3 hoặc 4 chữ số.';
     }
     if (seen.has(trimmed)) {
       return `Mã đề "${trimmed}" bị trùng nhau.`;
@@ -28,6 +29,7 @@ function validateCodesLocally(codes: readonly string[]): string | null {
 
 export function App() {
   const clientRef = useRef<ExamWorkerClient | null>(null);
+  const fileRef = useRef<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -37,7 +39,8 @@ export function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [variantCount, setVariantCount] = useState<number>(DEFAULT_VARIANT_COUNT);
-  const [codes, setCodes] = useState<string[]>(['101', '102', '103', '104']);
+  const [countText, setCountText] = useState(String(DEFAULT_VARIANT_COUNT));
+  const [codes, setCodes] = useState<readonly string[]>(INITIAL_CODES);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [zipUrl, setZipUrl] = useState<string | null>(null);
 
@@ -46,7 +49,10 @@ export function App() {
     clientRef.current = client;
     void client
       .suggestCodes(DEFAULT_VARIANT_COUNT)
-      .then((suggested) => setCodes([...suggested]))
+      .then((suggested) => {
+        // Suggestions may arrive after the teacher has started typing
+        setCodes((prev) => (prev === INITIAL_CODES ? suggested : prev));
+      })
       .catch(() => {
         // Keep fallback default codes
       });
@@ -72,13 +78,18 @@ export function App() {
 
   async function handleFile(file: File): Promise<void> {
     const client = clientRef.current;
-    if (!client) return;
+    if (!client || status === 'mixing') return;
+    fileRef.current = file;
 
     if (zipUrl) {
       URL.revokeObjectURL(zipUrl);
       setZipUrl(null);
     }
 
+    await loadFile(client, file);
+  }
+
+  async function loadFile(client: ExamWorkerClient, file: File): Promise<void> {
     setStatus('loading');
     setErrorMessage(null);
     setIssues([]);
@@ -120,26 +131,27 @@ export function App() {
   }
 
   async function handleVariantCountChange(nextCount: number): Promise<void> {
-    const clamped = Math.max(MIN_VARIANTS, Math.min(MAX_VARIANTS, nextCount));
-    setVariantCount(clamped);
-    const client = clientRef.current;
-    if (!client) return;
+    setVariantCount(nextCount);
+    let suggested: readonly string[] = [];
     try {
-      const suggested = await client.suggestCodes(clamped);
-      setCodes([...suggested]);
+      suggested = (await clientRef.current?.suggestCodes(MAX_VARIANTS)) ?? [];
     } catch {
-      // Fallback: resize existing list
-      setCodes((prev) => {
-        if (prev.length >= clamped) return prev.slice(0, clamped);
-        const next = [...prev];
-        let seed = 101 + next.length;
-        while (next.length < clamped) {
-          const candidate = String(seed++);
-          if (!next.includes(candidate)) next.push(candidate);
-        }
-        return next;
-      });
+      // Sequential codes below are enough
     }
+    const sequential = Array.from({ length: 2 * MAX_VARIANTS }, (_, i) => String(101 + i));
+    // Keep what the teacher typed; only fill the added slots
+    setCodes((prev) => {
+      const next = prev.slice(0, nextCount);
+      const used = new Set(next.map((c) => c.trim()));
+      for (const candidate of [...suggested, ...sequential]) {
+        if (next.length >= nextCount) break;
+        if (!used.has(candidate)) {
+          used.add(candidate);
+          next.push(candidate);
+        }
+      }
+      return next;
+    });
   }
 
   function handleCodeChange(index: number, value: string): void {
@@ -178,13 +190,18 @@ export function App() {
       setStatus('done');
       triggerDownload(url);
     } catch (err) {
-      setStatus('ready');
+      // handleCancel already decides what the page shows next
+      if (err instanceof WorkerClientError && err.code === 'CANCELLED') return;
       setProgress(null);
+      if (err instanceof WorkerClientError && err.code === 'WORKER_CRASHED') {
+        // The new worker has no exam loaded: make the teacher pick the file again
+        setStatus('idle');
+      } else {
+        setStatus('ready');
+      }
       if (err instanceof WorkerClientError) {
-        if (err.code !== 'CANCELLED') {
-          setErrorMessage(formatErrorCode(err.code));
-          if (err.issues.length > 0) setIssues(err.issues);
-        }
+        setErrorMessage(formatErrorCode(err.code));
+        if (err.issues.length > 0) setIssues(err.issues);
       } else {
         setErrorMessage(formatErrorCode('UNKNOWN_ERROR'));
       }
@@ -195,11 +212,9 @@ export function App() {
     const client = clientRef.current;
     if (!client) return;
     client.cancel();
-    setStatus('idle');
-    setProgress(null);
-    setQuestionCount(0);
-    setIssues([]);
-    setErrorMessage(formatErrorCode('CANCELLED'));
+    // Cancelling replaces the worker, so give the new one the same exam
+    const file = fileRef.current;
+    if (file) void loadFile(client, file);
   }
 
   return (
@@ -285,14 +300,16 @@ export function App() {
             type="number"
             min={MIN_VARIANTS}
             max={MAX_VARIANTS}
-            value={variantCount}
+            value={countText}
             disabled={status === 'mixing'}
             onChange={(e) => {
-              const parsed = parseInt(e.target.value, 10);
-              if (!Number.isNaN(parsed)) {
+              setCountText(e.target.value);
+              const parsed = Number(e.target.value);
+              if (Number.isInteger(parsed) && parsed >= MIN_VARIANTS && parsed <= MAX_VARIANTS) {
                 void handleVariantCountChange(parsed);
               }
             }}
+            onBlur={() => setCountText(String(variantCount))}
           />
         </div>
 
@@ -303,7 +320,8 @@ export function App() {
               <input
                 type="text"
                 value={code}
-                maxLength={16}
+                inputMode="numeric"
+                maxLength={4}
                 disabled={status === 'mixing'}
                 aria-label={`Mã đề ${idx + 1}`}
                 onChange={(e) => handleCodeChange(idx, e.target.value)}
