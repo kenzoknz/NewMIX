@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.docx binary
+*.xlsx binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.wmf binary
+*.emf binary
+*.ps1 text eol=crlf

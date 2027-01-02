@@ -2,7 +2,7 @@
 
 Web trộn đề trắc nghiệm từ file DOCX cho giáo viên Việt Nam. Web tĩnh, không tài khoản, xử lý toàn bộ trong trình duyệt.
 
-Dự án đang ở giai đoạn kế hoạch, chưa có code. Đọc [docs/PLAN.md](docs/PLAN.md) trước khi làm: phạm vi, cú pháp đầu vào, kiến trúc và các mốc đều nằm ở đó. Nếu code và kế hoạch lệch nhau, hỏi chủ dự án rồi cập nhật kế hoạch trong cùng thay đổi.
+Đọc `docs/PLAN.md` trước khi làm nếu có (thư mục `docs/` chỉ có trên máy chủ dự án, không đưa lên git): phạm vi, cú pháp đầu vào, kiến trúc và các mốc đều nằm ở đó. Nếu code và kế hoạch lệch nhau, hỏi chủ dự án rồi cập nhật kế hoạch trong cùng thay đổi.
 
 ## Luật bắt buộc
 
@@ -29,8 +29,12 @@ Hàm trộn nhận bộ sinh số ngẫu nhiên từ bên ngoài, không gọi `
 
 - Làm theo thứ tự mốc trong kế hoạch, mỗi lần một lát nhỏ chạy được.
 - Viết kiểm thử trước cho luật trộn và phần đọc, ghi DOCX. Sửa lỗi thì thêm kiểm thử tái hiện lỗi trước.
-- Sau khi đổi phần ghi DOCX, mở file kết quả bằng Word hoặc LibreOffice và xem thật.
-- Dùng `npm`. Lệnh chạy, build và kiểm thử sẽ được ghi vào đây ở mốc M0.
+- Sau khi đổi phần ghi DOCX, mở file kết quả bằng Word và xem thật. Không dùng LibreOffice.
+- Dùng `npm`:
+  - `npm run dev` | `npm run build` | `npm run preview` | `npm run lint` | `npm run typecheck`
+  - `npm test` — kiểm thử unit
+  - `npm run test:samples` — kiểm thử với đề thật trong `samples-local/`, chỉ chạy trên máy
+  - `npm run test:e2e` — kiểm thử Playwright
 - Giao diện và thông báo lỗi viết bằng tiếng Việt. Tên biến, hàm và kiểu dùng tiếng Anh.
 - Chỉ commit hoặc push khi chủ dự án yêu cầu.
 
