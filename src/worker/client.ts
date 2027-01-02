@@ -1,8 +1,8 @@
-import type { Issue } from '../engine/model';
+import type { Issue, PreviewQuestion } from '../engine/model';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 export interface LoadResult {
-  readonly questionCount: number;
+  readonly questions: readonly PreviewQuestion[];
   readonly issues: readonly Issue[];
 }
 
@@ -99,7 +99,7 @@ export class ExamWorkerClient {
     if (res.type !== 'loaded') {
       throw new WorkerClientError('UNEXPECTED_RESPONSE');
     }
-    return { questionCount: res.questionCount, issues: res.issues };
+    return { questions: res.questions, issues: res.issues };
   }
 
   async suggestCodes(count: number): Promise<readonly string[]> {

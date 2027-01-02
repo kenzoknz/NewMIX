@@ -1,28 +1,37 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import type { Issue } from '../engine/model';
+import type { Issue, PreviewQuestion } from '../engine/model';
 import { ExamWorkerClient, WorkerClientError } from '../worker/client';
-import { formatErrorCode, formatIssue } from './messages';
+import { ExamSheet } from './ExamSheet';
+import { GuidePopover } from './Guide';
+import { formatErrorCode } from './messages';
+import { SettingsPanel } from './SettingsPanel';
+import { UploadScreen } from './UploadScreen';
 
 const DEFAULT_VARIANT_COUNT = 4;
 const MIN_VARIANTS = 1;
 const MAX_VARIANTS = 24;
+/** A fixed name would make the browser save a second mix as "… (1).zip", so the page would point at the old file */
+function makeZipName(now: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const date = `${two(now.getDate())}-${two(now.getMonth() + 1)}-${now.getFullYear()}`;
+  return `NewMIX-${date}-${two(now.getHours())}h${two(now.getMinutes())}m${two(now.getSeconds())}.zip`;
+}
+
 const INITIAL_CODES: readonly string[] = ['101', '102', '103', '104'];
 
-function validateCodesLocally(codes: readonly string[]): string | null {
-  if (codes.length < MIN_VARIANTS || codes.length > MAX_VARIANTS) {
-    return formatErrorCode('INVALID_VARIANT_CODES');
-  }
+interface CodeError {
+  readonly message: string;
+  readonly index: number;
+}
+
+function findCodeError(codes: readonly string[]): CodeError | null {
   const seen = new Set<string>();
-  for (const raw of codes) {
-    const trimmed = raw.trim();
-    if (!trimmed) return 'Vui lòng nhập đầy đủ tất cả các mã đề.';
-    if (!/^\d{3,4}$/.test(trimmed)) {
-      return 'Mã đề phải gồm 3 hoặc 4 chữ số.';
-    }
-    if (seen.has(trimmed)) {
-      return `Mã đề "${trimmed}" bị trùng nhau.`;
-    }
-    seen.add(trimmed);
+  for (const [index, raw] of codes.entries()) {
+    const code = raw.trim();
+    if (!code) return { index, message: `Mã của đề ${index + 1} đang để trống.` };
+    if (!/^\d{3,4}$/.test(code)) return { index, message: `Mã "${code}" phải gồm 3 hoặc 4 chữ số.` };
+    if (seen.has(code)) return { index, message: `Mã đề "${code}" bị trùng nhau.` };
+    seen.add(code);
   }
   return null;
 }
@@ -34,15 +43,19 @@ export function App() {
 
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'mixing' | 'done'>('idle');
-  const [questionCount, setQuestionCount] = useState<number>(0);
+  /** The exam on screen; null shows the upload page */
+  const [exam, setExam] = useState<{ fileName: string; questions: readonly PreviewQuestion[] } | null>(null);
   const [issues, setIssues] = useState<readonly Issue[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [variantCount, setVariantCount] = useState<number>(DEFAULT_VARIANT_COUNT);
-  const [countText, setCountText] = useState(String(DEFAULT_VARIANT_COUNT));
-  const [codes, setCodes] = useState<readonly string[]>(INITIAL_CODES);
+  const [count, setCount] = useState(DEFAULT_VARIANT_COUNT);
+  /** May be longer than `count`: lowering the count keeps the codes already typed */
+  const [allCodes, setCodes] = useState<readonly string[]>(INITIAL_CODES);
+  const codePoolRef = useRef<readonly string[]>([]);
+  const codes = allCodes.slice(0, count);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [zipUrl, setZipUrl] = useState<string | null>(null);
+  const [zipName, setZipName] = useState('');
 
   useEffect(() => {
     const client = new ExamWorkerClient();
@@ -52,6 +65,10 @@ export function App() {
       .then((suggested) => {
         // Suggestions may arrive after the teacher has started typing
         setCodes((prev) => (prev === INITIAL_CODES ? suggested : prev));
+        return client.suggestCodes(MAX_VARIANTS);
+      })
+      .then((pool) => {
+        codePoolRef.current = pool;
       })
       .catch(() => {
         // Keep fallback default codes
@@ -69,16 +86,16 @@ export function App() {
   }, [zipUrl]);
 
   const blockingIssues = issues.filter((i) => i.severity === 'error');
-  const codeError = validateCodesLocally(codes);
+  const codeError = findCodeError(codes);
   const canMix =
     (status === 'ready' || status === 'done') &&
-    questionCount > 0 &&
+    (exam?.questions.length ?? 0) > 0 &&
     blockingIssues.length === 0 &&
     codeError === null;
 
   async function handleFile(file: File): Promise<void> {
     const client = clientRef.current;
-    if (!client || status === 'mixing') return;
+    if (!client || status === 'mixing' || status === 'loading') return;
     fileRef.current = file;
 
     if (zipUrl) {
@@ -92,21 +109,20 @@ export function App() {
   async function loadFile(client: ExamWorkerClient, file: File): Promise<void> {
     setStatus('loading');
     setErrorMessage(null);
-    setIssues([]);
-    setQuestionCount(0);
     setProgress(null);
 
     try {
       const buffer = await file.arrayBuffer();
       const result = await client.load(buffer);
-      setQuestionCount(result.questionCount);
+      setExam({ fileName: file.name, questions: result.questions });
       setIssues(result.issues);
       setStatus('ready');
     } catch (err) {
       setStatus('idle');
+      setExam(null);
+      setIssues([]);
       if (err instanceof WorkerClientError) {
         setErrorMessage(formatErrorCode(err.code));
-        if (err.issues.length > 0) setIssues(err.issues);
       } else {
         setErrorMessage(formatErrorCode('UNKNOWN_ERROR'));
       }
@@ -130,20 +146,23 @@ export function App() {
     }
   }
 
-  async function handleVariantCountChange(nextCount: number): Promise<void> {
-    setVariantCount(nextCount);
-    let suggested: readonly string[] = [];
-    try {
-      suggested = (await clientRef.current?.suggestCodes(MAX_VARIANTS)) ?? [];
-    } catch {
-      // Sequential codes below are enough
-    }
+  /** The finished ZIP no longer matches once a setting changes */
+  function discardResult(): void {
+    if (status !== 'done') return;
+    setStatus('ready');
+    setProgress(null);
+    setZipUrl(null);
+  }
+
+  function handleCountChange(nextCount: number): void {
+    if (nextCount === count) return;
+    discardResult();
+    setCount(nextCount);
     const sequential = Array.from({ length: 2 * MAX_VARIANTS }, (_, i) => String(101 + i));
-    // Keep what the teacher typed; only fill the added slots
     setCodes((prev) => {
-      const next = prev.slice(0, nextCount);
+      const next = [...prev];
       const used = new Set(next.map((c) => c.trim()));
-      for (const candidate of [...suggested, ...sequential]) {
+      for (const candidate of [...codePoolRef.current, ...sequential]) {
         if (next.length >= nextCount) break;
         if (!used.has(candidate)) {
           used.add(candidate);
@@ -155,13 +174,14 @@ export function App() {
   }
 
   function handleCodeChange(index: number, value: string): void {
+    discardResult();
     setCodes((prev) => prev.map((c, i) => (i === index ? value : c)));
   }
 
-  function triggerDownload(url: string): void {
+  function triggerDownload(url: string, name: string): void {
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'NewMIX-de-da-tron.zip';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -186,9 +206,11 @@ export function App() {
       });
       const blob = new Blob([zipBuffer], { type: 'application/zip' });
       const url = URL.createObjectURL(blob);
+      const name = makeZipName(new Date());
       setZipUrl(url);
+      setZipName(name);
       setStatus('done');
-      triggerDownload(url);
+      triggerDownload(url, name);
     } catch (err) {
       // handleCancel already decides what the page shows next
       if (err instanceof WorkerClientError && err.code === 'CANCELLED') return;
@@ -196,6 +218,8 @@ export function App() {
       if (err instanceof WorkerClientError && err.code === 'WORKER_CRASHED') {
         // The new worker has no exam loaded: make the teacher pick the file again
         setStatus('idle');
+        setExam(null);
+        setIssues([]);
       } else {
         setStatus('ready');
       }
@@ -217,152 +241,71 @@ export function App() {
     if (file) void loadFile(client, file);
   }
 
+  const pickFile = () => fileInputRef.current?.click();
+
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <h1>NewMIX</h1>
-        <p>
-          Trộn đề trắc nghiệm từ file DOCX ngay trong trình duyệt. Đề thi và đáp án không bao giờ
-          rời khỏi máy của bạn.
-        </p>
+    <div
+      className="app"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDragging(false);
+      }}
+      onDrop={onDrop}
+    >
+      <header className="topbar">
+        <p className="brand">NewMIX</p>
+        {exam !== null && status !== 'idle' && <GuidePopover />}
       </header>
 
-      <section className="card">
-        <h2>1. Chọn file đề gốc (.docx)</h2>
-        <div
-          className={`dropzone${isDragging ? ' dropzone-active' : ''}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={onDrop}
-          onClick={() => fileInputRef.current?.click()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            className="sr-only"
-            aria-label="Chọn file DOCX"
-            onChange={onFileInputChange}
-          />
-          <p className="dropzone-title">
-            {status === 'loading' ? 'Đang đọc đề...' : 'Kéo thả file DOCX vào đây hoặc bấm để chọn'}
-          </p>
-          <p className="dropzone-hint">Hỗ trợ Phần I, nhóm &lt;g3&gt;, đánh dấu đáp án bằng gạch chân ở nhãn A., B., C., D.</p>
-        </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        hidden
+        aria-label="Chọn file DOCX"
+        onChange={onFileInputChange}
+      />
 
-        {errorMessage && (
-          <div className="alert alert-error" role="alert">
-            {errorMessage}
-          </div>
-        )}
-
-        {(status === 'ready' || status === 'mixing' || status === 'done') && (
-          <div className="summary">
-            <span>
-              Đã đọc <strong>{questionCount}</strong> câu hỏi.
-            </span>
-            {blockingIssues.length === 0 ? (
-              <span className="badge badge-ok">Hợp lệ, sẵn sàng trộn</span>
-            ) : (
-              <span className="badge badge-err">{blockingIssues.length} lỗi cần sửa</span>
-            )}
-          </div>
-        )}
-
-        {issues.length > 0 && (
-          <ul className="issue-list" aria-label="Danh sách lỗi">
-            {issues.map((issue, idx) => (
-              <li key={`${issue.code}-${issue.questionNumber ?? 'doc'}-${idx}`} className="issue-item">
-                {formatIssue(issue)}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="card">
-        <h2>2. Thiết lập mã đề</h2>
-        <div className="field-row">
-          <label htmlFor="variant-count">Số lượng đề (1–24):</label>
-          <input
-            id="variant-count"
-            type="number"
+      {exam === null || status === 'idle' ? (
+        <UploadScreen
+          isLoading={status === 'loading'}
+          isDragging={isDragging}
+          errorMessage={errorMessage}
+          onPick={pickFile}
+        />
+      ) : (
+        <main className="workspace">
+          <h1 className="sr-only">Trộn đề {exam.fileName}</h1>
+          <SettingsPanel
+            fileName={exam.fileName}
+            status={status}
+            issueCount={blockingIssues.length}
             min={MIN_VARIANTS}
             max={MAX_VARIANTS}
-            value={countText}
-            disabled={status === 'mixing'}
-            onChange={(e) => {
-              setCountText(e.target.value);
-              const parsed = Number(e.target.value);
-              if (Number.isInteger(parsed) && parsed >= MIN_VARIANTS && parsed <= MAX_VARIANTS) {
-                void handleVariantCountChange(parsed);
-              }
-            }}
-            onBlur={() => setCountText(String(variantCount))}
+            codes={codes}
+            codeError={codeError}
+            errorMessage={errorMessage}
+            canMix={canMix}
+            progress={progress}
+            onPick={pickFile}
+            zipName={zipName}
+            onCountChange={handleCountChange}
+            onCodeChange={handleCodeChange}
+            onMix={() => void handleMix()}
+            onCancel={handleCancel}
+            onDownload={() => zipUrl && triggerDownload(zipUrl, zipName)}
           />
-        </div>
-
-        <div className="codes-grid">
-          {codes.map((code, idx) => (
-            <label key={idx} className="code-field">
-              <span>Đề {idx + 1}</span>
-              <input
-                type="text"
-                value={code}
-                inputMode="numeric"
-                maxLength={4}
-                disabled={status === 'mixing'}
-                aria-label={`Mã đề ${idx + 1}`}
-                onChange={(e) => handleCodeChange(idx, e.target.value)}
-              />
-            </label>
-          ))}
-        </div>
-
-        {codeError && (
-          <div className="alert alert-error" role="alert">
-            {codeError}
-          </div>
-        )}
-      </section>
-
-      <section className="actions">
-        <button type="button" className="btn btn-primary" disabled={!canMix} onClick={() => void handleMix()}>
-          {status === 'mixing' ? 'Đang trộn đề...' : 'Trộn đề và tải ZIP'}
-        </button>
-
-        {status === 'mixing' && (
-          <button type="button" className="btn btn-secondary" onClick={handleCancel}>
-            Hủy
-          </button>
-        )}
-
-        {status === 'done' && zipUrl && (
-          <button type="button" className="btn btn-secondary" onClick={() => triggerDownload(zipUrl)}>
-            Tải lại file ZIP
-          </button>
-        )}
-      </section>
-
-      {progress && (
-        <div className="progress-box" aria-live="polite">
-          <progress value={progress.done} max={progress.total} />
-          <span>
-            Đã xử lý {progress.done}/{progress.total} mã đề
-          </span>
-        </div>
+          <ExamSheet questions={exam.questions} issues={issues} />
+          {isDragging && (
+            <div className="drop-overlay">
+              <p>{status === 'mixing' ? 'Đang trộn đề, chưa thay file được' : 'Thả file để thay đề'}</p>
+            </div>
+          )}
+        </main>
       )}
-    </main>
+    </div>
   );
 }

@@ -95,3 +95,27 @@ export interface Issue {
 export interface RandomSource {
   int(maxExclusive: number): number;
 }
+
+/** One piece of question content, as plain data the page can show without any markup. */
+export type PreviewSegment =
+  | {
+      readonly kind: 'text';
+      readonly text: string;
+      readonly underline?: boolean;
+      readonly script?: 'sub' | 'super';
+    }
+  | { readonly kind: 'formula' | 'image' | 'table' | 'symbol' };
+
+export interface PreviewOption {
+  readonly letter: AnswerLetter;
+  readonly correct: boolean;
+  readonly content: readonly PreviewSegment[];
+}
+
+export interface PreviewQuestion {
+  readonly id: string;
+  readonly number: number;
+  /** One entry per paragraph */
+  readonly stem: readonly (readonly PreviewSegment[])[];
+  readonly options: readonly PreviewOption[];
+}
