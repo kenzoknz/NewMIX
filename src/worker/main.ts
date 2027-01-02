@@ -1,6 +1,7 @@
 import { createSeededRandom } from '../engine/random';
 import { suggestVariantCodes } from '../engine/variant-codes';
 import { DocxError } from '../docx/package';
+import { buildPreview } from '../docx/preview';
 import { readExam, type ReadExamResult } from '../docx/read-exam';
 import { MixError, mixExam } from './mix-exam';
 import type { WorkerRequest, WorkerResponse } from './protocol';
@@ -30,14 +31,10 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       const bytes = new Uint8Array(req.file);
       const read = readExam(bytes);
       currentRead = read;
-      const questionCount = read.exam.parts.reduce(
-        (sum, p) => sum + p.groups.reduce((gSum, g) => gSum + g.questions.length, 0),
-        0,
-      );
       post({
         id: req.id,
         type: 'loaded',
-        questionCount,
+        questions: buildPreview(read.document),
         issues: read.issues,
       });
       return;

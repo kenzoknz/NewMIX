@@ -28,6 +28,8 @@ function loadPreviewHeaders(): Record<string, string> {
 
 export default defineConfig({
   plugins: [react()],
+  // The CSP blocks data: URLs, so every font must stay a file
+  build: { assetsInlineLimit: 0 },
   worker: {
     format: 'es',
   },

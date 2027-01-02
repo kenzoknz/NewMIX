@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02T03:38:43.110Z",
+  "title": "Design System: NewMIX",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Xanh thao tác",
+        "canonical": "#3262c4",
+        "tonalRamp": [
+          "oklch(15% 0.073 263)",
+          "oklch(27% 0.122 263)",
+          "oklch(38% 0.162 263)",
+          "oklch(50% 0.162 263)",
+          "oklch(61% 0.146 263)",
+          "oklch(73% 0.105 263)",
+          "oklch(84% 0.062 263)",
+          "oklch(95% 0.023 263)"
+        ]
+      },
+      "accent-deep": {
+        "role": "primary",
+        "displayName": "Xanh đậm",
+        "canonical": "#264fa4",
+        "tonalRamp": [
+          "oklch(15% 0.065 263)",
+          "oklch(27% 0.109 263)",
+          "oklch(38% 0.145 263)",
+          "oklch(50% 0.145 263)",
+          "oklch(61% 0.131 263)",
+          "oklch(73% 0.094 263)",
+          "oklch(84% 0.055 263)",
+          "oklch(95% 0.020 263)"
+        ]
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Xanh phớt",
+        "canonical": "#edf2fc",
+        "tonalRamp": [
+          "oklch(15% 0.006 264)",
+          "oklch(27% 0.011 264)",
+          "oklch(38% 0.014 264)",
+          "oklch(50% 0.014 264)",
+          "oklch(61% 0.013 264)",
+          "oklch(73% 0.009 264)",
+          "oklch(84% 0.005 264)",
+          "oklch(95% 0.002 264)"
+        ]
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Xanh lá đúng",
+        "canonical": "#1c6640",
+        "tonalRamp": [
+          "oklch(15% 0.043 156)",
+          "oklch(27% 0.071 156)",
+          "oklch(38% 0.095 156)",
+          "oklch(50% 0.095 156)",
+          "oklch(61% 0.086 156)",
+          "oklch(73% 0.062 156)",
+          "oklch(84% 0.036 156)",
+          "oklch(95% 0.013 156)"
+        ]
+      },
+      "ok-tint": {
+        "role": "secondary",
+        "displayName": "Xanh lá phớt",
+        "canonical": "#e6f4ec",
+        "tonalRamp": [
+          "oklch(15% 0.008 161)",
+          "oklch(27% 0.014 161)",
+          "oklch(38% 0.018 161)",
+          "oklch(50% 0.018 161)",
+          "oklch(61% 0.016 161)",
+          "oklch(73% 0.012 161)",
+          "oklch(84% 0.007 161)",
+          "oklch(95% 0.003 161)"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Đỏ gạch",
+        "canonical": "#a93226",
+        "tonalRamp": [
+          "oklch(15% 0.071 30)",
+          "oklch(27% 0.118 30)",
+          "oklch(38% 0.157 30)",
+          "oklch(50% 0.157 30)",
+          "oklch(61% 0.141 30)",
+          "oklch(73% 0.102 30)",
+          "oklch(84% 0.060 30)",
+          "oklch(95% 0.022 30)"
+        ]
+      },
+      "error-tint": {
+        "role": "tertiary",
+        "displayName": "Đỏ phớt",
+        "canonical": "#fcf0ee",
+        "tonalRamp": [
+          "oklch(15% 0.006 29)",
+          "oklch(27% 0.010 29)",
+          "oklch(38% 0.013 29)",
+          "oklch(50% 0.013 29)",
+          "oklch(61% 0.012 29)",
+          "oklch(73% 0.009 29)",
+          "oklch(84% 0.005 29)",
+          "oklch(95% 0.002 29)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Nền bàn",
+        "canonical": "#f4f6f9",
+        "tonalRamp": [
+          "oklch(15% 0.002 258)",
+          "oklch(27% 0.003 258)",
+          "oklch(38% 0.005 258)",
+          "oklch(50% 0.005 258)",
+          "oklch(61% 0.004 258)",
+          "oklch(73% 0.003 258)",
+          "oklch(84% 0.002 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Trắng giấy",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#18212f",
+        "tonalRamp": [
+          "oklch(15% 0.013 259)",
+          "oklch(27% 0.022 259)",
+          "oklch(38% 0.030 259)",
+          "oklch(50% 0.030 259)",
+          "oklch(61% 0.027 259)",
+          "oklch(73% 0.019 259)",
+          "oklch(84% 0.011 259)",
+          "oklch(95% 0.004 259)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Mực nhạt",
+        "canonical": "#55627a",
+        "tonalRamp": [
+          "oklch(15% 0.019 263)",
+          "oklch(27% 0.031 263)",
+          "oklch(38% 0.042 263)",
+          "oklch(50% 0.042 263)",
+          "oklch(61% 0.038 263)",
+          "oklch(73% 0.027 263)",
+          "oklch(84% 0.016 263)",
+          "oklch(95% 0.006 263)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Kẻ mảnh",
+        "canonical": "#dfe4ec",
+        "tonalRamp": [
+          "oklch(15% 0.005 260)",
+          "oklch(27% 0.009 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(50% 0.012 260)",
+          "oklch(61% 0.011 260)",
+          "oklch(73% 0.008 260)",
+          "oklch(84% 0.005 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Kẻ rõ",
+        "canonical": "#8490a5",
+        "tonalRamp": [
+          "oklch(15% 0.015 262)",
+          "oklch(27% 0.026 262)",
+          "oklch(38% 0.034 262)",
+          "oklch(50% 0.034 262)",
+          "oklch(61% 0.031 262)",
+          "oklch(73% 0.022 262)",
+          "oklch(84% 0.013 262)",
+          "oklch(95% 0.005 262)"
+        ]
+      },
+      "button-border": {
+        "role": "neutral",
+        "displayName": "Viền nút phụ",
+        "canonical": "#c4ccd9",
+        "tonalRamp": [
+          "oklch(15% 0.009 260)",
+          "oklch(27% 0.015 260)",
+          "oklch(38% 0.020 260)",
+          "oklch(50% 0.020 260)",
+          "oklch(61% 0.018 260)",
+          "oklch(73% 0.013 260)",
+          "oklch(84% 0.008 260)",
+          "oklch(95% 0.003 260)"
+        ]
+      },
+      "tag-surface": {
+        "role": "neutral",
+        "displayName": "Nền nhãn",
+        "canonical": "#ebeff5",
+        "tonalRamp": [
+          "oklch(15% 0.004 258)",
+          "oklch(27% 0.007 258)",
+          "oklch(38% 0.009 258)",
+          "oklch(50% 0.009 258)",
+          "oklch(61% 0.008 258)",
+          "oklch(73% 0.006 258)",
+          "oklch(84% 0.003 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "disabled-surface": {
+        "role": "neutral",
+        "displayName": "Nền khóa",
+        "canonical": "#e7ebf1",
+        "tonalRamp": [
+          "oklch(15% 0.004 258)",
+          "oklch(27% 0.007 258)",
+          "oklch(38% 0.009 258)",
+          "oklch(50% 0.009 258)",
+          "oklch(61% 0.008 258)",
+          "oklch(73% 0.006 258)",
+          "oklch(84% 0.003 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "disabled-ink": {
+        "role": "neutral",
+        "displayName": "Chữ khóa",
+        "canonical": "#5f6b80",
+        "tonalRamp": [
+          "oklch(15% 0.016 262)",
+          "oklch(27% 0.027 262)",
+          "oklch(38% 0.036 262)",
+          "oklch(50% 0.036 262)",
+          "oklch(61% 0.033 262)",
+          "oklch(73% 0.024 262)",
+          "oklch(84% 0.014 262)",
+          "oklch(95% 0.005 262)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tiêu đề trang chủ."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tiêu đề tờ đề và hướng dẫn."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Lời mời trong vùng thả."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Câu hỏi, lựa chọn, hướng dẫn."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Thông báo, trạng thái, ghi chú."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nhãn trường, nút, mã đề."
+      },
+      "button-large": {
+        "displayName": "Button large",
+        "purpose": "Nút của bước chính."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Gợi ý dưới ô nhập, nhãn nhỏ."
+      }
+    },
+    "shadows": [
+      {
+        "name": "action-edge",
+        "value": "0 -10px 16px -12px rgb(24 33 47 / 0.22)",
+        "purpose": "Mép trên khu nút ở đáy cột cài đặt."
+      },
+      {
+        "name": "popover",
+        "value": "0 16px 40px -12px rgb(24 33 47 / 0.25)",
+        "purpose": "Bảng hướng dẫn nổi trên đề."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "0.15s",
+        "purpose": "Đổi màu nền và viền của nút."
+      },
+      {
+        "name": "surface-state",
+        "value": "0.2s",
+        "purpose": "Đổi màu vùng thả và công tắc."
+      },
+      {
+        "name": "progress",
+        "value": "0.25s",
+        "purpose": "Thanh tiến độ dài ra."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Công tắc (0.25s), biểu tượng file (0.35s), tờ đề hiện ra (0.5s)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "(max-width: 860px)"
+      },
+      {
+        "name": "phone",
+        "value": "(max-width: 480px)"
+      },
+      {
+        "name": "short-laptop",
+        "value": "(min-width: 861px) and (max-height: 800px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Thao tác chính của mỗi bước.",
+      "html": "<button class=\"ds-btn-primary\">Trộn đề và tải ZIP</button>",
+      "css": ".ds-btn-primary { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; min-height: 44px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; background: var(--accent); color: #ffffff; } .ds-btn-primary:hover { background: var(--accent-deep); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-btn-primary:disabled { background: #e7ebf1; border-color: transparent; color: #5f6b80; cursor: not-allowed; }"
+    },
+    {
+      "name": "Nút phụ",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Thao tác ít dùng hơn, như chọn đề khác hoặc hủy.",
+      "html": "<button class=\"ds-btn-secondary\">Chọn đề khác</button>",
+      "css": ".ds-btn-secondary { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; min-height: 44px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; background: var(--surface); border-color: #c4ccd9; color: var(--ink); } .ds-btn-secondary:hover { background: var(--ground); border-color: var(--line-strong); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-btn-secondary:disabled { background: #e7ebf1; border-color: transparent; color: #5f6b80; cursor: not-allowed; }"
+    },
+    {
+      "name": "Nút nhẹ",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Nút trên thanh trên, mở hướng dẫn.",
+      "html": "<button class=\"ds-btn-quiet\">Cách soạn đề</button>",
+      "css": ".ds-btn-quiet { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; min-height: 44px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; background: transparent; color: var(--accent-deep); } .ds-btn-quiet:hover { background: var(--accent-tint); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-btn-quiet:disabled { background: #e7ebf1; border-color: transparent; color: #5f6b80; cursor: not-allowed; }"
+    },
+    {
+      "name": "Bộ tăng giảm",
+      "kind": "input",
+      "refersTo": "stepper",
+      "description": "Chọn số lượng đề.",
+      "html": "<div class=\"ds-stepper\"><button aria-label=\"Bớt một đề\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 12h12\"/></svg></button><input value=\"4\" inputmode=\"numeric\" aria-label=\"Số lượng đề\"><button aria-label=\"Thêm một đề\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6v12M6 12h12\"/></svg></button></div>",
+      "css": ".ds-stepper { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; display: grid; grid-template-columns: 48px 1fr 48px; width: 283px; height: 48px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; color: var(--ink); } .ds-stepper:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; } .ds-stepper button { display: grid; place-items: center; padding: 0; border: 0; background: var(--ground); color: inherit; cursor: pointer; } .ds-stepper button:hover { background: var(--accent-tint); color: var(--accent-deep); } .ds-stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; } .ds-stepper input { min-width: 0; border: 0; outline: 0; background: var(--surface); color: inherit; text-align: center; font: inherit; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Ô mã đề",
+      "kind": "input",
+      "refersTo": "code-input",
+      "description": "Một mã đề, ở trạng thái thường và trạng thái sai.",
+      "html": "<div class=\"ds-codes\"><input value=\"296\" aria-label=\"Mã đề 1\"><input value=\"12\" aria-label=\"Mã đề 2\" aria-invalid=\"true\"></div>",
+      "css": ".ds-codes { display: flex; gap: 0.5rem; } .ds-codes input { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; box-sizing: border-box; width: 65px; height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: center; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-codes input:hover { border-color: var(--accent); } .ds-codes input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-codes input[aria-invalid='true'] { border: 2px solid var(--error); background: var(--error-tint); }"
+    },
+    {
+      "name": "Công tắc",
+      "kind": "input",
+      "description": "Hiện hoặc ẩn đáp án đúng.",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" role=\"switch\" checked><span></span>Hiện đáp án đúng</label>",
+      "css": ".ds-switch { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; position: relative; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--ink); cursor: pointer; } .ds-switch input { position: absolute; opacity: 0; } .ds-switch span { box-sizing: border-box; width: 42px; height: 24px; padding: 3px; border-radius: 12px; background: #8490a5; transition: background-color 0.2s; } .ds-switch span::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch input:checked + span { background: var(--accent); } .ds-switch input:checked + span::before { transform: translateX(18px); } .ds-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Vùng thả file",
+      "kind": "custom",
+      "refersTo": "dropzone",
+      "description": "Chỗ tải đề trên trang chủ.",
+      "html": "<div class=\"ds-drop\"><svg width=\"36\" height=\"36\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/></svg><p>Kéo file đề vào đây</p><button>Chọn file Word</button><small>File .docx, tối đa 30 MB</small></div>",
+      "css": ".ds-drop { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2.5rem 1.5rem 2.25rem; text-align: center; color: var(--ink); background: var(--surface); border: 2px dashed #a9b8d3; border-radius: var(--radius-lg); } .ds-drop svg { color: var(--accent); } .ds-drop p { margin: 0; font-size: 1.25rem; font-weight: 600; } .ds-drop small { font-size: 0.9375rem; color: var(--ink-soft); } .ds-drop button { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; min-height: 44px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; background: var(--accent); color: #ffffff; min-height: 52px; padding: 0 2rem; font-size: 1.0625rem; } .ds-drop button:hover { background: var(--accent-deep); } .ds-drop button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-drop button:disabled { background: #e7ebf1; border-color: transparent; color: #5f6b80; cursor: not-allowed; }"
+    },
+    {
+      "name": "Câu hỏi trên tờ đề",
+      "kind": "card",
+      "refersTo": "exam-sheet",
+      "description": "Một câu với bốn lựa chọn, đáp án đúng được tô.",
+      "html": "<div class=\"ds-sheet\"><strong>Câu 1</strong><div><p>Thủ đô của Việt Nam là thành phố nào?</p><ol><li><b>A.</b> Huế</li><li><b>B.</b> Đà Nẵng</li><li class=\"ds-correct\"><b>C.</b> Hà Nội <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg></li><li><b>D.</b> Cần Thơ</li></ol></div></div>",
+      "css": ".ds-sheet { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding: 1.5rem 1.75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); } .ds-sheet p { margin: 0; } .ds-sheet ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1rem; margin: 0.75rem 0 0 -0.75rem; padding: 0; list-style: none; } .ds-sheet li { display: flex; gap: 0.5rem; padding: 0.4rem 0.75rem; border-radius: var(--radius); } .ds-sheet b { font-weight: 600; } .ds-sheet .ds-correct { background: var(--ok-tint); color: var(--ok); } .ds-sheet svg { margin: 0.2rem 0 0 auto; }"
+    },
+    {
+      "name": "Thông báo",
+      "kind": "custom",
+      "refersTo": "message-error",
+      "description": "Lỗi và kết quả trộn.",
+      "html": "<div class=\"ds-msg ds-msg-error\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v5M12 16.2v.1\"/></svg><span>Mã đề bị trùng nhau.</span></div><div class=\"ds-msg ds-msg-ok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg><span>Đã trộn xong 4 đề.</span></div>",
+      "css": ".ds-msg { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; display: flex; gap: 0.6rem; margin-bottom: 0.75rem; padding: 0.8rem 1rem; border-radius: var(--radius); font-size: 0.9375rem; } .ds-msg svg { flex: none; margin-top: 0.2rem; } .ds-msg-error { background: var(--error-tint); color: var(--error); } .ds-msg-ok { background: var(--ok-tint); color: var(--ok); }"
+    },
+    {
+      "name": "Nhãn chưa hỗ trợ",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Đánh dấu cú pháp bản này chưa nhận.",
+      "html": "<span class=\"ds-tag\">chưa hỗ trợ</span>",
+      "css": ".ds-tag { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.6; padding: 0.15rem 0.55rem; border-radius: 6px; background: #ebeff5; color: var(--ink-soft); font-size: 0.875rem; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Tờ đề trên bàn sáng",
+    "overview": "Đề của giáo viên là phần chính. Nền xám xanh rất nhạt như mặt bàn, tờ đề trắng nằm trên đó. Phần còn lại giữ yên lặng để giáo viên đọc câu hỏi và thấy bước tiếp theo.\n\nGiao diện sáng, gọn, hiện đại, màu dịu. Mỗi màu có một việc: xanh dương để thao tác, xanh lá cho đáp án đúng và kết quả tốt, đỏ cho lỗi. Chữ vừa phải, nút đủ lớn, khoảng trống đủ thở trên màn hình laptop.\n\nChủ dự án đã loại màu gắt và chữ quá khổ.",
+    "keyCharacteristics": [
+      "Nền nhạt, mặt trắng, viền mảnh.",
+      "Một màu xanh dương cho thao tác.",
+      "Một họ chữ, đủ dấu tiếng Việt.",
+      "Cài đặt bên trái, tờ đề bên phải.",
+      "Gần như phẳng, chỉ đổ bóng ở phần nổi."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Per Colour Rule",
+        "body": "Xanh dương dành cho thao tác và chỉ dẫn. Xanh lá chỉ dành cho đáp án đúng và thành công. Đỏ chỉ dành cho lỗi. Không dùng ba màu này để trang trí.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "Màu luôn đi kèm chữ hoặc biểu tượng. Đáp án đúng có dấu tích và chữ cho trình đọc màn hình. Lỗi có câu giải thích.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "Chỉ dùng độ đậm 400, 600 và 700. Đó là các file chữ đi kèm trang, gồm bộ latin và vietnamese.",
+        "section": "typography"
+      },
+      {
+        "name": "The Modest Headline Rule",
+        "body": "Chữ lớn nhất là 2.25rem. Chủ dự án đã loại chữ khổ lớn.",
+        "section": "typography"
+      },
+      {
+        "name": "The Steady Digits Rule",
+        "body": "Số đề, mã đề và tiến độ dùng chữ số đều cột (tabular-nums).",
+        "section": "typography"
+      },
+      {
+        "name": "The Shadow Means Overlap Rule",
+        "body": "Chỉ đổ bóng khi có phần thật sự nằm trên phần khác.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** dùng màu qua biến trong `:root` của `src/ui/styles.css`.",
+      "**Do** giữ một nút chính cho mỗi bước, các nút khác là nút phụ hoặc nút nhẹ.",
+      "**Do** viết chữ giao diện bằng tiếng Việt có dấu, ngắn và nói rõ việc cần làm.",
+      "**Do** đặt lỗi cạnh chỗ sai và nói cách sửa.",
+      "**Do** viết mọi style trong file CSS. CSP không cho style nội tuyến, kể cả thuộc tính `style`.",
+      "**Do** để font đi kèm trang dưới dạng file riêng, và vẽ biểu tượng bằng SVG trong component.",
+      "**Do** kiểm tra màn hình laptop thấp: nút trộn phải luôn thấy được."
+    ],
+    "donts": [
+      "**Don't** dùng màu gắt. Vàng nghệ và nền đen dải màu đã bị loại.",
+      "**Don't** dùng chữ khổ lớn. Giới hạn là 2.25rem.",
+      "**Don't** dùng xanh lá hay đỏ ngoài nghĩa đúng và lỗi.",
+      "**Don't** tải font, ảnh hay script từ nơi khác, và không dùng URL `data:`.",
+      "**Don't** tách từng câu hỏi thành thẻ riêng hay đổ bóng lên tờ đề.",
+      "**Don't** hiện tính năng chưa có như đã có. Gắn nhãn \"chưa hỗ trợ\"."
+    ]
+  }
+}

@@ -17,6 +17,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.2",
     "@xmldom/xmldom": "^0.9.12",
     "fflate": "^0.8.4",
     "react": "^19.3.1",
