@@ -105,8 +105,14 @@ jobs:
 
       - name: Verify public deployment and CSP
         run: |
-          URL="https://newmix.pages.dev"
-          HEADERS=$(curl -sS -D - -o /dev/null "$URL")
+          URL="https://newmix-4u1.pages.dev"
+          # Bản deploy đầu tiên có thể cần ít phút mới truy cập được.
+          for attempt in $(seq 1 12); do
+            HEADERS=$(curl -sS --max-time 20 -D - -o /dev/null "$URL" || true)
+            if echo "$HEADERS" | head -n 1 | grep -q " 200"; then break; fi
+            echo "Lần $attempt: trang chưa sẵn sàng"
+            sleep 10
+          done
           echo "$HEADERS"
           echo "$HEADERS" | head -n 1 | grep -q " 200"
           echo "$HEADERS" | grep -iq "content-security-policy:.*default-src 'none'"
